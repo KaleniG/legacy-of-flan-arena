@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Packs this folder into Legacy of Flan: Online Arena.zip, with the original game, unpacked, in the folder Game,
+# for playing on another computer of yours:
+#   ./make-zip "Legacy of Flan Online Arena v9.zip"|Game [FOLDER FOR THE ZIP]
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+title="Legacy of Flan Online Arena"
+[ "$#" -ge 1 ] || { echo 'Usage: ./make-zip "Legacy of Flan Online Arena v9.zip"|Game [FOLDER]' >&2; exit 2; }
+from="$(realpath "$1")"
+to="$(realpath -m "${2:-$here/dist}")"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/zip/Game" "$work/zip/nix"
+
+if [ -f "$from" ]; then
+  7z x -y -bso0 -bsp0 -o"$work/files" "$from"
+  from="$work/files"
+fi
+
+# Only these files, unchanged; nothing else ends up in there by accident.
+add() { # SHA-256 NAME
+  if [ "$(sha256sum < "$from/$2" | cut -d' ' -f1)" != "$1" ]; then echo "make-zip: $2 is not the original file" >&2; exit 1; fi
+  mkdir -p "$(dirname "$work/zip/Game/$2")"
+  cp "$from/$2" "$work/zip/Game/$2"
+}
+add 7fcd69ed2202b470f90203ac0a713bd297b6134fcc3b13d452f60757db4ff5c5 "LOFARENA9.exe"
+add 8bae2bdb143420ad3aca80481568eacd52c342503db657d487349c1f41d21a96 "LOFARENA9-kliktopia.exe"
+add 4448cb76a65999e8122fbd1a430c1ee77d9949985be95bc37e11b26752951921 "cncs232.dll"
+add a7e2c34b6a4154e37f880de13e77071567e58229e97319eae32f3fa52685bac0 "server.exe"
+add 38e4c206e344876fa5b1715ffb0926e67aeaf2df73a35420c8fe129af549a873 "Run Legacy of Flan Online Arena (Kliktopia Edition).bat"
+add a4f2a65cdb27113522eac8cf6cce2c663d1e06f09e26b4008577cad457994bf1 "How to play LOF Online on the Kiktopia server.txt"
+add a51b38c558a7cf95936d3034c79dc6a6116e66ef5d81a8416960766a03674002 "How to play using a VM.txt"
+add 078268957adda1e341136c47fb76af6a49b5201ccc5f2456088a9d54a41f9377 "Kliktopia readme and disclaimer.txt"
+add 00e661a76caaf4a20b867c0cc99ff229f4c97308bbc5bb39ba27feccd6a2e9d9 "flaninfo.rtf"
+add 5cefeb6a5569c673d31c49902cc6135023cfe8981d4944accac954a6fb52a8d4 "screenshot.png"
+chmod -R u+rwX,go+rX "$work/zip/Game"
+
+cd "$here"
+cp README.md LICENSE legacy-of-flan-arena icon.png package.nix flake.nix flake.lock make-zip "$work/zip/"
+cp nix/module.nix "$work/zip/nix/"
+mkdir -p "$to"
+rm -f "$to/$title.zip"
+(cd "$work/zip" && zip -qr9 "$to/$title.zip" .)
+echo "$to/$title.zip"
