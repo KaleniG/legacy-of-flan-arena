@@ -96,7 +96,7 @@ There is also `overlays.default`, which adds `pkgs.legacy-of-flan-arena`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool xwayland iproute2
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev iproute2
 ```
 
 Then, in the folder with this README:
@@ -110,7 +110,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool xorg-x11-server-Xwayland iproute
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel iproute
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -118,7 +118,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool xorg-xwayland iproute2
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr iproute2
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -126,8 +126,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `Xwayland`, `ip` (iproute2). Then use the same three commands as for
-[Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `ip` (iproute2). Then use the same three
+commands as for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -175,6 +175,9 @@ example Ubuntu since 24.04; there, the game starts without a server.
 **Kliktopia.** The people of [kliktopia.org](https://kliktopia.org) changed a copy of the game so
 that it connects to their server, and that is what `online` starts. It really connects to the
 internet: others can see the name you choose and what you write.
+
+**While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
+small program, keeps the screen black until the picture is there.
 
 **A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the
 screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server

@@ -10,6 +10,8 @@
 , findutils
 , gnugrep
 , gnused
+, libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -39,12 +41,17 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./legacy-of-flan-arena ./icon.png ];
+    fileset = lib.fileset.unions [ ./legacy-of-flan-arena ./icon.png ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
-  dontBuild = true;
+  buildPhase = ''
+    runHook preBuild
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
+    runHook postBuild
+  '';
 
   desktopItems = [
     (makeDesktopItem {
@@ -63,11 +70,12 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 legacy-of-flan-arena $out/bin/legacy-of-flan-arena
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/legacy-of-flan-arena.png
+    install -Dm755 cover $out/libexec/legacy-of-flan-arena/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs}
+    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs} --set LEGACYOFFLANARENA_COVER $out/libexec/legacy-of-flan-arena/cover
   '';
 
   meta = {
