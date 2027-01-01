@@ -17,6 +17,7 @@
 , util-linux
 , xdotool
 , xwayland
+, zenity
 , bash
 , iproute2
   # Where the game is kept, e.g. "$HOME/Games/LegacyOfFlanArena".
@@ -28,7 +29,7 @@ let
   wrapperArgs = [
     "--set" "LEGACYOFFLANARENA_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland bash iproute2
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -41,7 +42,7 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./legacy-of-flan-arena ./icon.png ./cover.c ];
+    fileset = lib.fileset.unions [ ./legacy-of-flan-arena ./icon.png ./frame.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
@@ -49,6 +50,7 @@ stdenv.mkDerivation {
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
+    $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
     $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
@@ -58,10 +60,12 @@ stdenv.mkDerivation {
       name = "legacy-of-flan-arena";
       desktopName = "Legacy of Flan: Online Arena";
       comment = "Flan against flan";
-      exec = "legacy-of-flan-arena";
+      exec = "legacy-of-flan-arena choose";
       icon = "legacy-of-flan-arena";
       categories = [ "Game" ];
       startupWMClass = "lofarena9.exe";
+      actions.full = { name = "Play in Full Screen"; exec = "legacy-of-flan-arena play"; };
+      actions.window = { name = "Play in a Small Window"; exec = "legacy-of-flan-arena window"; };
       actions.online = { name = "Play Online (Kliktopia)"; exec = "legacy-of-flan-arena online"; };
     })
   ];
@@ -70,12 +74,13 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 legacy-of-flan-arena $out/bin/legacy-of-flan-arena
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/legacy-of-flan-arena.png
+    install -Dm755 frame.so $out/libexec/legacy-of-flan-arena/frame.so
     install -Dm755 cover $out/libexec/legacy-of-flan-arena/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs} --set LEGACYOFFLANARENA_COVER $out/libexec/legacy-of-flan-arena/cover
+    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs} --set LEGACYOFFLANARENA_FRAME $out/libexec/legacy-of-flan-arena/frame.so --set LEGACYOFFLANARENA_COVER $out/libexec/legacy-of-flan-arena/cover
   '';
 
   meta = {

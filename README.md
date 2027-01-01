@@ -96,7 +96,7 @@ There is also `overlays.default`, which adds `pkgs.legacy-of-flan-arena`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev iproute2
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev zenity iproute2
 ```
 
 Then, in the folder with this README:
@@ -110,7 +110,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel iproute
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel zenity iproute
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -118,7 +118,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr iproute2
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr zenity iproute2
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -126,8 +126,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11, `Xwayland`, `ip` (iproute2). Then use the same three
-commands as for [Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `zenity`, `ip` (iproute2). Then use the same
+three commands as for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -143,9 +143,18 @@ Not tested here.
 Press Enter to go through the story and the title screen. Arrow keys walk, Enter goes on.
 `flaninfo.rtf` in the game's folder explains more. Escape or Alt + F4 leaves the game.
 
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click
+the game in the app menu, or run `legacy-of-flan-arena play` or `legacy-of-flan-arena window`. The
+game's picture has 800x600 points, and the window shows it half as large again; for another size,
+put it behind, for example `legacy-of-flan-arena window 1000x750`. The window needs a desktop with
+Wayland.
+
 All commands:
 
 ```
+legacy-of-flan-arena                  start the game; asks whether to use full screen or a window
+legacy-of-flan-arena play             start it in full screen
+legacy-of-flan-arena window [SIZE]    start it in a window, 1200x900 if you don't say how large
 legacy-of-flan-arena                  play alone, with a server of its own
 legacy-of-flan-arena online           play over the internet, on the server of kliktopia.org
 legacy-of-flan-arena install [FILE]   set everything up
@@ -175,6 +184,10 @@ example Ubuntu since 24.04; there, the game starts without a server.
 **Kliktopia.** The people of [kliktopia.org](https://kliktopia.org) changed a copy of the game so
 that it connects to their server, and that is what `online` starts. It really connects to the
 internet: others can see the name you choose and what you write.
+
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of
+its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
+the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
 
 **While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
 small program, keeps the screen black until the picture is there.
