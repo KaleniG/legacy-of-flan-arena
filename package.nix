@@ -18,6 +18,8 @@
 , xdotool
 , xwayland
 , zenity
+, fluidsynth
+, soundfont-generaluser-gs
 , bash
 , iproute2
   # Where the game is kept, e.g. "$HOME/Games/LegacyOfFlanArena".
@@ -29,7 +31,7 @@ let
   wrapperArgs = [
     "--set" "LEGACYOFFLANARENA_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2 fluidsynth
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -80,7 +82,7 @@ stdenv.mkDerivation {
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs} --set LEGACYOFFLANARENA_FRAME $out/libexec/legacy-of-flan-arena/frame.so --set LEGACYOFFLANARENA_COVER $out/libexec/legacy-of-flan-arena/cover
+    wrapProgram $out/bin/legacy-of-flan-arena ${lib.escapeShellArgs wrapperArgs} --set LEGACYOFFLANARENA_FRAME $out/libexec/legacy-of-flan-arena/frame.so --set LEGACYOFFLANARENA_COVER $out/libexec/legacy-of-flan-arena/cover --set LEGACYOFFLANARENA_SOUNDFONT ${soundfont-generaluser-gs}/share/soundfonts/GeneralUser-GS.sf2
   '';
 
   meta = {
